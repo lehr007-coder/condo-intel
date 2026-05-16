@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "credit_minimum": { "type": ["integer", "null"] },
+    "required_documents": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["required_documents"]
+}
