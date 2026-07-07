@@ -1,0 +1,20 @@
+name: Deploy Condo Intel Staging
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+jobs:
+  deploy-worker:
+    name: Deploy condo-intel-v2-worker-staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: services/worker
+          command: deploy --config ../infra/cloudflare/wrangler.staging.toml

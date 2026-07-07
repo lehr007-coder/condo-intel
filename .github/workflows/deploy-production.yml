@@ -1,0 +1,44 @@
+name: Deploy Condo Intel Production
+
+# Production deploys are intentionally manual.
+# Trigger from the Actions tab (Run workflow) - type DEPLOY to confirm.
+#
+# IMPORTANT: this repo source did not match the currently-live
+# condo-intel-v2-worker bundle when it was reconstructed. Confirm with
+# Scott before the first run that it is safe to overwrite the current
+# live worker with this rebuilt source.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type DEPLOY to confirm production deploy'
+        required: true
+        default: ''
+
+jobs:
+  guard:
+    name: Confirm production deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify confirmation
+        run: |
+          if [ "${{ github.event.inputs.confirm }}" != "DEPLOY" ]; then
+            echo "::error::Confirmation text must be DEPLOY"
+            exit 1
+          fi
+          echo "Production deploy confirmed."
+
+  deploy-worker:
+    name: Deploy condo-intel-v2-worker (prod)
+    needs: guard
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: services/worker
+          command: deploy --config ../infra/cloudflare/wrangler.toml

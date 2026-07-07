@@ -1,0 +1,14 @@
+name = "condo-intel-v2-worker-staging"
+main = "src/index.ts"
+compatibility_date = "2026-05-12"
+workers_dev = true
+
+[[queues.producers]]
+queue = "condo-doc-processing-staging"
+binding = "PROCESSING_QUEUE"
+
+[[queues.consumers]]
+queue = "condo-doc-processing-staging"
+max_batch_size = 10
+max_batch_timeout = 5
+max_retries = 3
