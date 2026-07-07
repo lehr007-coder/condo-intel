@@ -1,3 +1,13 @@
-name = "condo-intel-v2-worker"
+name = "condo-approval-worker"
 main = "src/index.ts"
 compatibility_date = "2026-05-12"
+
+[[queues.producers]]
+queue = "condo-doc-processing"
+binding = "PROCESSING_QUEUE"
+
+[[queues.consumers]]
+queue = "condo-doc-processing"
+max_batch_size = 10
+max_batch_timeout = 5
+max_retries = 3

@@ -1,18 +1,29 @@
-/** Conflict-free v2 worker project. */
+/** Standalone worker entrypoint for condo document intelligence pipeline. */
+import { handleIngestRequest } from './handlers/ingest';
+import { processDocumentMessage } from './handlers/process-document';
+
 export interface Env {
-  EXTRACT_API_URL: string;
-  EXTRACT_API_KEY: string;
   PROCESSING_QUEUE: Queue;
+  SUPABASE_URL: string;
+  SUPABASE_SERVICE_ROLE_KEY: string;
+  EXTRACT_ENDPOINT: string;
+  EXTRACT_API_KEY: string;
+  GHL_EVENT_WEBHOOK_URL: string;
 }
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
-    const url = new URL(req.url);
-    if (req.method === 'POST' && url.pathname === '/ingest') {
-      const payload = await req.json();
-      await env.PROCESSING_QUEUE.send(payload);
-      return new Response(JSON.stringify({ queued: true }), { status: 202 });
+  async fetch(request: Request, env: Env): Promise<Response> {
+    return handleIngestRequest(request, env);
+  },
+  async queue(batch: MessageBatch<any>, env: Env): Promise<void> {
+    for (const message of batch.messages) {
+      try {
+        await processDocumentMessage(message.body, env);
+        message.ack();
+      } catch (error) {
+        console.error('document_processing_failure', { error });
+        message.retry();
+      }
     }
-    return new Response(JSON.stringify({ error: 'not_found' }), { status: 404 });
   }
 };

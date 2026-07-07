@@ -1,0 +1,7 @@
+:root {
+  --brand-lime: #BED62F;
+  --brand-green: #8CC63E;
+  --brand-gray: #585A5C;
+}
+body { margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; background: #fff; color: #000; }
+.card { border: 1px solid #e5e7eb; border-radius: 16px; padding: 20px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
